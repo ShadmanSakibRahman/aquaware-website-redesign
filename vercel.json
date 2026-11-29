@@ -1,0 +1,199 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/aquaware-website-redesign/bronnenscan",
+      "destination": "/aquaware-website-redesign/waterlichaam-bronnenanalyse/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/bronnenscan/",
+      "destination": "/aquaware-website-redesign/waterlichaam-bronnenanalyse/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/en/bronnenscan",
+      "destination": "/aquaware-website-redesign/en/waterbody-source-analysis/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/en/bronnenscan/",
+      "destination": "/aquaware-website-redesign/en/waterbody-source-analysis/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/about",
+      "destination": "/aquaware-website-redesign/over/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/about/",
+      "destination": "/aquaware-website-redesign/over/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge",
+      "destination": "/aquaware-website-redesign/kennis/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/",
+      "destination": "/aquaware-website-redesign/kennis/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/1",
+      "destination": "/aquaware-website-redesign/en/kennis/zzs/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/1/",
+      "destination": "/aquaware-website-redesign/en/kennis/zzs/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/2",
+      "destination": "/aquaware-website-redesign/en/kennis/indirecte-lozingen/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/2/",
+      "destination": "/aquaware-website-redesign/en/kennis/indirecte-lozingen/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/3",
+      "destination": "/aquaware-website-redesign/en/kennis/data-fundament/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/3/",
+      "destination": "/aquaware-website-redesign/en/kennis/data-fundament/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/4",
+      "destination": "/aquaware-website-redesign/en/kennis/lozingsvergunningen/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/4/",
+      "destination": "/aquaware-website-redesign/en/kennis/lozingsvergunningen/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/5",
+      "destination": "/aquaware-website-redesign/en/kennis/pfas/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/5/",
+      "destination": "/aquaware-website-redesign/en/kennis/pfas/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/6",
+      "destination": "/aquaware-website-redesign/kennis/rekenkamer/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/knowledge/6/",
+      "destination": "/aquaware-website-redesign/kennis/rekenkamer/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/privacy-policies",
+      "destination": "/aquaware-website-redesign/privacy/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/privacy-policies/",
+      "destination": "/aquaware-website-redesign/privacy/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/terms-and-conditions",
+      "destination": "/aquaware-website-redesign/voorwaarden/",
+      "permanent": true
+    },
+    {
+      "source": "/aquaware-website-redesign/terms-and-conditions/",
+      "destination": "/aquaware-website-redesign/voorwaarden/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/css/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/js/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/data/waterbodies/2026-11-22/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/assets/data/waterbodies/current.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/assets/data/world-dots.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,27 @@
 # Every rule is written twice. Netlify skips a rule when a file is at the old address (the page left there,
 # which still forwards on other hosts) unless its status carries a "!"; Cloudflare Pages always forwards and
 # drops a line it cannot read, so the plain line is the one it uses.
-/bronnenscan/  /waterlichaam-bronnenanalyse/  301!
-/bronnenscan/  /waterlichaam-bronnenanalyse/  301
-/en/bronnenscan/  /en/waterbody-source-analysis/  301!
-/en/bronnenscan/  /en/waterbody-source-analysis/  301
+/aquaware-website-redesign/bronnenscan/  /aquaware-website-redesign/waterlichaam-bronnenanalyse/  301!
+/aquaware-website-redesign/bronnenscan/  /aquaware-website-redesign/waterlichaam-bronnenanalyse/  301
+/aquaware-website-redesign/en/bronnenscan/  /aquaware-website-redesign/en/waterbody-source-analysis/  301!
+/aquaware-website-redesign/en/bronnenscan/  /aquaware-website-redesign/en/waterbody-source-analysis/  301
+/aquaware-website-redesign/about  /aquaware-website-redesign/over/  301!
+/aquaware-website-redesign/about  /aquaware-website-redesign/over/  301
+/aquaware-website-redesign/knowledge  /aquaware-website-redesign/kennis/  301!
+/aquaware-website-redesign/knowledge  /aquaware-website-redesign/kennis/  301
+/aquaware-website-redesign/knowledge/1  /aquaware-website-redesign/en/kennis/zzs/  301!
+/aquaware-website-redesign/knowledge/1  /aquaware-website-redesign/en/kennis/zzs/  301
+/aquaware-website-redesign/knowledge/2  /aquaware-website-redesign/en/kennis/indirecte-lozingen/  301!
+/aquaware-website-redesign/knowledge/2  /aquaware-website-redesign/en/kennis/indirecte-lozingen/  301
+/aquaware-website-redesign/knowledge/3  /aquaware-website-redesign/en/kennis/data-fundament/  301!
+/aquaware-website-redesign/knowledge/3  /aquaware-website-redesign/en/kennis/data-fundament/  301
+/aquaware-website-redesign/knowledge/4  /aquaware-website-redesign/en/kennis/lozingsvergunningen/  301!
+/aquaware-website-redesign/knowledge/4  /aquaware-website-redesign/en/kennis/lozingsvergunningen/  301
+/aquaware-website-redesign/knowledge/5  /aquaware-website-redesign/en/kennis/pfas/  301!
+/aquaware-website-redesign/knowledge/5  /aquaware-website-redesign/en/kennis/pfas/  301
+/aquaware-website-redesign/knowledge/6  /aquaware-website-redesign/kennis/rekenkamer/  301!
+/aquaware-website-redesign/knowledge/6  /aquaware-website-redesign/kennis/rekenkamer/  301
+/aquaware-website-redesign/privacy-policies  /aquaware-website-redesign/privacy/  301!
+/aquaware-website-redesign/privacy-policies  /aquaware-website-redesign/privacy/  301
+/aquaware-website-redesign/terms-and-conditions  /aquaware-website-redesign/voorwaarden/  301!
+/aquaware-website-redesign/terms-and-conditions  /aquaware-website-redesign/voorwaarden/  301
