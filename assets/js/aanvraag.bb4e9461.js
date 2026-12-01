@@ -5,33 +5,27 @@ if(typeof module==='object'&&module.exports)module.exports=api;
 root.AWAanvraag=Object.assign(root.AWAanvraag||{},api);
 }(typeof window!=='undefined'?window:(typeof globalThis!=='undefined'?globalThis:this),function(){
 'use strict';
-var SOURCE_IDS=['all','industrie','agrarisch','rwzi','overstort','historisch','overig'];
-var SUBSTANCE_IDS=['krw','metingen','overig','zzs','specifiek','onbekend'];
-var FIELD_ORDER=['waterbody','studyArea','sources','substances','specificText','naam','organisatie','email'];
+var AREA_TYPES=['krw','rwzi','ander'];
+var REASON_IDS=['norm','meetnet','toezicht','vergunning','krw','anders'];
+var SOURCE_IDS=['industrie','afvalwater','overstort','landbouw','scheepvaart','historisch','bovenstrooms','geenbeeld'];
+var AREA_REQUIRED=false;
+var FIELD_ORDER=['waterbody','studyArea','naam','email'];
 var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 var MAX_MANUAL=200;
 var MIN_MANUAL=3;
-var MAX_SPECIFIC=300;
+var MAX_AREA=200;
+var MAX_NOTE=300;
 var SUBJECT_PREFIX='Aanvraag Waterlichaam-Bronnenanalyse – ';
 var MAILTO_MAX=1800;
-var BACKGROUND_NL='meegenomen waar betrouwbare gegevens beschikbaar zijn';
 var STRINGS={
 nl:{
 err_waterbody:'Selecteer een waterlichaam of voer zelf een naam in.',
-err_sources:'Kies ten minste één broncategorie.',
-err_substances:'Kies ten minste één stofgroep.',
-err_specific:'Vul de stoffen in die u wilt onderzoeken.',
 err_name:'Vul uw naam in.',
-err_org:'Vul uw organisatie in.',
 err_email:'Vul een geldig e-mailadres in, bijvoorbeeld naam@waterschap.nl.',
 summary_one:'Controleer 1 veld: {fields}',
 summary_many:'Controleer {n} velden: {fields}',
 field_waterbody:'KRW-waterlichaam',
-field_sources:'bronnen',
-field_substances:'stoffen',
-field_specificText:'specifieke stoffen',
 field_naam:'naam',
-field_organisatie:'organisatie',
 field_email:'zakelijk e-mailadres',
 send_failed:'Verzenden is niet gelukt. Uw keuzes zijn bewaard; probeer het opnieuw of mail naar info@aquaware.nl.',
 success_title:'Bedankt, uw aanvraag is verstuurd.',
@@ -46,61 +40,16 @@ cleared:'Uw keuze is gewist omdat u een ander land koos.',
 name_unknown:'Naam onbekend',
 all_countries:'Alle landen',
 mail_fallback:'Uw e-mailprogramma wordt geopend met uw aanvraag. Lukt dat niet? Mail naar info@aquaware.nl.',
-lbl_country:'Land',
-lbl_waterbody:'KRW-waterlichaam',
-lbl_code:'Waterlichaamcode',
-lbl_manager:'Waterbeheerder',
-lbl_method:'Invoerwijze',
-lbl_sources:'Bronnen',
-lbl_substances:'Stoffen',
-lbl_background:'Achtergrondbelasting',
-v_not_specified:'Niet opgegeven',
-v_not_available:'Niet beschikbaar',
-v_from_database:'Geselecteerd uit database',
-v_manual:'Handmatig ingevoerd',
-v_all_sources:'alle relevante bronnen',
-v_background:BACKGROUND_NL,
-v_specific:'specifiek: {text}',
-v_specific_bare:'specifiek',
-src_all:'Alle relevante bronnen meenemen',
-src_industrie:'Industriële lozingen (direct en indirect)',
-src_agrarisch:'Agrarische bronnen',
-src_rwzi:'RWZI-lozingen',
-src_overstort:'Riooloverstorten',
-src_historisch:'Historische verontreiniging',
-src_overig:'Overige bronnen',
-srcs_industrie:'industriële lozingen',
-srcs_agrarisch:'agrarische bronnen',
-srcs_rwzi:'RWZI-lozingen',
-srcs_overstort:'riooloverstorten',
-srcs_historisch:'historische verontreiniging',
-srcs_overig:'overige bronnen',
-sub_krw:'KRW-probleemstoffen van dit waterlichaam',
-sub_metingen:'Stoffen uit beschikbare waterkwaliteitsmetingen',
-sub_overig:'Overige KRW-stoffen',
-sub_zzs:'Zeer zorgwekkende stoffen (ZZS)',
-sub_specifiek:'Specifieke stoffen',
-subs_krw:'KRW-probleemstoffen',
-subs_metingen:'stoffen uit metingen',
-subs_overig:'overige KRW-stoffen',
-subs_zzs:'ZZS'
+v_not_specified:'Niet opgegeven'
 },
 en:{
-err_waterbody:'Select a waterbody or enter a name manually.',
-err_sources:'Select at least one source category.',
-err_substances:'Select at least one substance group.',
-err_specific:'Enter the substances you want to investigate.',
+err_waterbody:'Select a water body or enter a name manually.',
 err_name:'Please enter your name.',
-err_org:'Please enter your organisation.',
 err_email:'Please enter a valid email address, e.g. name@organisation.eu.',
 summary_one:'Please check 1 field: {fields}',
 summary_many:'Please check {n} fields: {fields}',
-field_waterbody:'WFD waterbody',
-field_sources:'sources',
-field_substances:'substances',
-field_specificText:'specific substances',
+field_waterbody:'Water Framework Directive (WFD) water body',
 field_naam:'name',
-field_organisatie:'organisation',
 field_email:'business email',
 send_failed:'Sending failed. Your choices are kept; please try again or email info@aquaware.nl.',
 success_title:'Thank you — your request has been sent.',
@@ -109,86 +58,74 @@ success_contact:'Prefer to call or email first? info@aquaware.nl',
 recap_title:'Your request',
 summary_title:'Your selected analysis',
 search_more:'More results found. Keep typing or choose a country.',
-search_none:'No waterbody found. Enter it manually or choose another country.',
-load_failed:'The list of waterbodies could not be loaded. You can enter the waterbody manually.',
+search_none:'No water body found. Enter it manually or choose another country.',
+load_failed:'The list of water bodies could not be loaded. You can enter the water body manually.',
 cleared:'Your selection was cleared because you chose another country.',
 name_unknown:'Name unknown',
 all_countries:'All countries',
 mail_fallback:'Your email program opens with your request. Not working? Email info@aquaware.nl.',
-lbl_country:'Country',
-lbl_waterbody:'WFD waterbody',
-lbl_code:'Waterbody code',
-lbl_manager:'Water manager',
-lbl_method:'Entry method',
-lbl_sources:'Sources',
-lbl_substances:'Substances',
-lbl_background:'Background load',
-v_not_specified:'Not specified',
-v_not_available:'Not available',
-v_from_database:'Selected from database',
-v_manual:'Entered manually',
-v_all_sources:'all relevant sources',
-v_background:'included where reliable data are available',
-v_specific:'specific: {text}',
-v_specific_bare:'specific',
-src_all:'Include all relevant sources',
-src_industrie:'Industrial discharges (direct and indirect)',
-src_agrarisch:'Agricultural sources',
-src_rwzi:'WWTP discharges',
-src_overstort:'Combined sewer overflows',
-src_historisch:'Historical contamination',
-src_overig:'Other sources',
-srcs_industrie:'industrial discharges',
-srcs_agrarisch:'agricultural sources',
-srcs_rwzi:'WWTP discharges',
-srcs_overstort:'combined sewer overflows',
-srcs_historisch:'historical contamination',
-srcs_overig:'other sources',
-sub_krw:'WFD problem substances of this waterbody',
-sub_metingen:'Substances from available water quality monitoring',
-sub_overig:'Other WFD substances',
-sub_zzs:'Substances of very high concern (ZZS)',
-sub_specifiek:'Specific substances',
-subs_krw:'WFD problem substances',
-subs_metingen:'substances from monitoring',
-subs_overig:'other WFD substances',
-subs_zzs:'ZZS'
+v_not_specified:'Not specified'
 }
 };
+Object.assign(STRINGS.nl,{step_of:'Stap {n} van 4',edit:'wijzig',v_not_filled:'niet ingevuld'});
+Object.assign(STRINGS.en,{step_of:'Step {n} of 4',edit:'change',v_not_filled:'not filled in'});
 Object.assign(STRINGS.nl,{
-v_to_be_determined:'nog te bepalen',
-step_of:'Stap {n} van 4',
-edit:'wijzig'
-});
-Object.assign(STRINGS.en,{
-v_to_be_determined:'to be determined',
-step_of:'Step {n} of 4',
-edit:'change'
-});
-Object.assign(STRINGS.nl,{
-err_area:'Vul ten minste één van deze drie velden in.',
+type_krw:'KRW-waterlichaam',
+type_rwzi:'RWZI of zuiveringsgebied',
+type_ander:'Ander onderzoeksgebied',
+lbl_area:'Onderzoeksgebied',
+lbl_question:'Waterkwaliteitsvraag',
+lbl_sources:'Bronnen in beeld',
 field_studyArea:'onderzoeksgebied',
-field_rwzi:'RWZI / zuiveringsgebied',
-field_otherArea:'ander onderzoeksgebied',
-lbl_rwzi:'RWZI / zuiveringsgebied',
-lbl_otherArea:'Ander onderzoeksgebied',
-v_not_filled:'niet ingevuld',
-sub_onbekend:'Nog niet bekend — graag advies over relevante stoffen',
-subs_onbekend:'nog niet bekend — graag advies over relevante stoffen'
+field_question:'waterkwaliteitsvraag',
+field_sources:'bronnen in beeld',
+err_area:'Vul een onderzoeksgebied in.',
+q_norm:'Een stof overschrijdt een norm',
+q_meetnet:'Een signaal uit het meetnet',
+q_toezicht:'Voorbereiding van toezicht',
+q_vergunning:'Vergunningactualisatie',
+q_krw:'Onderbouwing voor de KRW',
+q_anders:'Anders',
+src_industrie:'Industriële lozingen (direct of indirect)',
+src_afvalwater:'Huishoudelijk en stedelijk afvalwater',
+src_overstort:'Riooloverstort en hemelwater',
+src_landbouw:'Landbouw',
+src_scheepvaart:'Scheepvaart',
+src_historisch:'Historische verontreiniging',
+src_bovenstrooms:'Bovenstroomse aanvoer',
+src_geenbeeld:'Nog geen beeld'
 });
 Object.assign(STRINGS.en,{
-err_area:'Fill in at least one of these three fields.',
+type_krw:'Water Framework Directive (WFD) water body',
+type_rwzi:'WWTP or treatment area',
+type_ander:'Other study area',
+lbl_area:'Study area',
+lbl_question:'Water quality question',
+lbl_sources:'Sources in view',
 field_studyArea:'study area',
-field_rwzi:'WWTP / WWTP catchment',
-field_otherArea:'other study area',
-lbl_rwzi:'WWTP / WWTP catchment',
-lbl_otherArea:'Other study area',
-v_not_filled:'not filled in',
-sub_onbekend:'Not yet known — I would like advice on relevant substances',
-subs_onbekend:'not yet known — I would like advice on relevant substances'
+field_question:'water quality question',
+field_sources:'sources in view',
+err_area:'Enter a study area.',
+q_norm:'A substance exceeds a standard',
+q_meetnet:'A signal from the monitoring network',
+q_toezicht:'Preparing regulatory supervision',
+q_vergunning:'Permit review and revision',
+q_krw:'Substantiation for the WFD',
+q_anders:'Other',
+src_industrie:'Industrial discharges (direct or indirect)',
+src_afvalwater:'Domestic and urban wastewater',
+src_overstort:'Combined sewer overflows and stormwater',
+src_landbouw:'Agriculture',
+src_scheepvaart:'Shipping',
+src_historisch:'Historical contamination',
+src_bovenstrooms:'Upstream input',
+src_geenbeeld:'No clear picture yet'
 });
-var MAIL_GEO={krw:'KRW-waterlichaam: ',rwzi:'RWZI of zuiveringsgebied: ',area:'Ander onderzoeksgebied: '};
-var MAX_AREA=200;
+var MAIL_LBL={
+type:'Soort onderzoeksgebied',area:'Onderzoeksgebied',country:'Land',code:'Waterlichaamcode',manager:'Waterbeheerder',
+method:'Invoerwijze',question:'Waterkwaliteitsvraag',note:'Toelichting op de vraag',sources:'Bronnen in beeld',
+name:'Naam',org:'Organisatie',email:'E-mail',lang:'Taal',page:'Pagina'
+};
 function t(lang,key,vars){
 var table=STRINGS[lang]||STRINGS.nl;
 var s=Object.prototype.hasOwnProperty.call(table,key)?table[key]:key;
@@ -198,15 +135,16 @@ s=s.replace(/\{(\w+)\}/g,function(m,k){return Object.prototype.hasOwnProperty.ca
 return s;
 }
 function initialState(){
+var sources={};
+SOURCE_IDS.forEach(function(k){sources[k]=false;});
 return{
+areaType:'krw',
 country:null,mode:'search',record:null,manualText:'',searchText:'',
-sources:{all:true,industrie:true,agrarisch:true,rwzi:true,overstort:true,historisch:true,overig:true},
-substances:{krw:true,metingen:false,overig:false,zzs:false,specifiek:false,onbekend:false},
-specificText:'',
 rwzi:'',otherArea:'',
+reason:'',reasonText:'',
+sources:sources,
 contact:{naam:'',organisatie:'',email:'',toelichting:''},
-attempted:false,
-skipped:{sources:false,substances:false}
+attempted:false
 };
 }
 function copy(state,changes){return Object.assign({},state,changes);}
@@ -219,6 +157,7 @@ var chars=Array.from(clean(v));
 return chars.length>n?chars.slice(0,n).join(''):chars.join('');
 }
 function trim(v){return clean(v).trim();}
+function lower(s){return s.charAt(0).toLowerCase()+s.slice(1);}
 function setCountry(state,code){
 var country=code||null;
 var next=copy(state,{country:country});
@@ -244,9 +183,11 @@ return copy(state,{record:rec});
 }
 function clearRecord(state){return copy(state,{record:null});}
 function setManualText(state,text){return copy(state,{manualText:cut(text,MAX_MANUAL)});}
-function setSpecificText(state,text){return copy(state,{specificText:cut(text,MAX_SPECIFIC)});}
+function setAreaType(state,type){return AREA_TYPES.indexOf(type)<0||type===state.areaType?state:copy(state,{areaType:type});}
 function setRwzi(state,text){return copy(state,{rwzi:cut(text,MAX_AREA)});}
 function setOtherArea(state,text){return copy(state,{otherArea:cut(text,MAX_AREA)});}
+function setReason(state,id){return REASON_IDS.indexOf(id)<0&&id!==''?state:copy(state,{reason:id});}
+function setReasonText(state,text){return copy(state,{reasonText:cut(text,MAX_NOTE)});}
 var CONTACT_MAX={naam:120,organisatie:120,email:254,toelichting:2000};
 function setContact(state,field,value){
 var c=Object.assign({},state.contact);
@@ -254,54 +195,17 @@ c[field]=cut(value,CONTACT_MAX[field]||2000);
 return copy(state,{contact:c});
 }
 function toggleSource(state,id,checked){
-var cats=SOURCE_IDS.slice(1);
+if(SOURCE_IDS.indexOf(id)<0)return state;
 var src=Object.assign({},state.sources);
-if(id==='all'){
-if(!checked)return state;
-SOURCE_IDS.forEach(function(k){src[k]=true;});
+if(id==='geenbeeld'){
+if(!checked&&!src.geenbeeld)return state;
+SOURCE_IDS.forEach(function(k){src[k]=false;});
+src.geenbeeld=!!checked;
 return copy(state,{sources:src});
 }
-if(cats.indexOf(id)<0)return state;
-if(!checked){
-var others=cats.filter(function(k){return k!==id&&src[k];});
-if(!others.length)return state;
-src[id]=false;
-src.all=false;
-}else{
-src[id]=true;
-src.all=cats.every(function(k){return src[k];});
-}
+if(src.geenbeeld)return state;
+src[id]=!!checked;
 return copy(state,{sources:src});
-}
-function toggleSubstance(state,id,checked){
-if(SUBSTANCE_IDS.indexOf(id)<0)return state;
-var sub=Object.assign({},state.substances);
-if(id==='onbekend'){
-if(!checked&&!sub.onbekend)return state;
-SUBSTANCE_IDS.forEach(function(k){sub[k]=false;});
-sub.onbekend=!!checked;
-return copy(state,{substances:sub});
-}
-if(sub.onbekend)return state;
-if(!checked){
-var others=SUBSTANCE_IDS.filter(function(k){return k!==id&&sub[k];});
-if(!others.length)return state;
-}
-sub[id]=!!checked;
-return copy(state,{substances:sub});
-}
-function isSkipped(state,which){return!!(state.skipped&&state.skipped[which]);}
-function skipStep(state,which){
-if(which!=='sources'&&which!=='substances')return state;
-var sk=Object.assign({sources:false,substances:false},state.skipped);
-sk[which]=true;
-return copy(state,{skipped:sk});
-}
-function answerStep(state,which){
-if(!isSkipped(state,which))return state;
-var sk=Object.assign({sources:false,substances:false},state.skipped);
-sk[which]=false;
-return copy(state,{skipped:sk});
 }
 function krwState(state){
 if(state.mode==='manual'){
@@ -311,18 +215,17 @@ return n>=MIN_MANUAL?'manual':n?'partial':'empty';
 if(state.record)return'record';
 return trim(state.searchText)?'partial':'empty';
 }
+function hasArea(state){
+if(state.areaType==='rwzi')return!!trim(state.rwzi);
+if(state.areaType==='ander')return!!trim(state.otherArea);
+var k=krwState(state);
+return k==='record'||k==='manual';
+}
 function validate(state){
 var e={};
-var krw=krwState(state);
-if(krw==='partial')e.waterbody='err_waterbody';
-else if(krw==='empty'&&!trim(state.rwzi)&&!trim(state.otherArea))e.studyArea='err_area';
-if(!isSkipped(state,'sources')&&!SOURCE_IDS.some(function(k){return state.sources[k];}))e.sources='err_sources';
-if(!isSkipped(state,'substances')){
-if(!SUBSTANCE_IDS.some(function(k){return state.substances[k];}))e.substances='err_substances';
-if(state.substances.specifiek&&!trim(state.specificText))e.specificText='err_specific';
-}
+if(state.areaType==='krw'&&krwState(state)==='partial')e.waterbody='err_waterbody';
+else if(AREA_REQUIRED&&!hasArea(state))e.studyArea='err_area';
 if(!trim(state.contact.naam))e.naam='err_name';
-if(!trim(state.contact.organisatie))e.organisatie='err_org';
 if(!EMAIL_RE.test(trim(state.contact.email)))e.email='err_email';
 return e;
 }
@@ -341,101 +244,67 @@ if(list[i].code===code)return clean((field&&list[i][field])||list[i].name||code)
 }
 return clean(code);
 }
-function activeRecord(state){return state.mode==='search'&&state.record?state.record:null;}
-function sourcesText(state,lang){
-if(state.sources.all||isSkipped(state,'sources'))return t(lang,'v_all_sources');
-return SOURCE_IDS.slice(1).filter(function(k){return state.sources[k];})
-.map(function(k){return t(lang,'srcs_'+k);}).join(', ');
-}
-function substancesText(state,lang){
-if(isSkipped(state,'substances'))return t(lang,'v_to_be_determined');
-return SUBSTANCE_IDS.filter(function(k){return state.substances[k];}).map(function(k){
-if(k!=='specifiek')return t(lang,'subs_'+k);
-var txt=trim(state.specificText);
-return txt?t(lang,'v_specific',{text:txt}):t(lang,'v_specific_bare');
-}).join(', ');
-}
-function summaryLines(state,lang,countries){
+function activeRecord(state){return state.areaType==='krw'&&state.mode==='search'&&state.record?state.record:null;}
+function typedWaterbody(state){return state.areaType==='krw'&&state.mode==='manual'?trim(state.manualText):'';}
+function areaValue(state,lang,countries,field){
+if(state.areaType==='rwzi')return trim(state.rwzi);
+if(state.areaType==='ander')return trim(state.otherArea);
 var rec=activeRecord(state);
-var manual=state.mode==='manual';
-var typed=trim(state.manualText);
-var lines=[];
-function add(id,value){lines.push({id:id,label:t(lang,'lbl_'+id),value:value});}
-if(!rec&&!(manual&&typed.length>=1)){
-if(state.country)add('country',countryName(countries,state.country));
-add('waterbody',t(lang,'v_not_filled'));
-}else{
-var chosen=state.country?countryName(countries,state.country):t(lang,'v_not_specified');
-add('country',rec?countryName(countries,rec.cc):chosen);
-add('waterbody',rec?(clean(rec.name)||t(lang,'name_unknown')):typed);
-add('code',rec&&clean(rec.code)?clean(rec.code):t(lang,'v_not_available'));
-if(rec&&clean(rec.manager))add('manager',clean(rec.manager));
-add('method',t(lang,manual?'v_manual':'v_from_database'));
+if(rec)return[clean(rec.name)||t(lang,'name_unknown'),clean(rec.code),countryName(countries,rec.cc,field)].filter(Boolean).join(' · ');
+var typed=typedWaterbody(state);
+if(typed)return state.country?typed+' · '+countryName(countries,state.country,field):typed;
+return'';
 }
-add('rwzi',trim(state.rwzi)||t(lang,'v_not_filled'));
-add('otherArea',trim(state.otherArea)||t(lang,'v_not_filled'));
-add('sources',sourcesText(state,lang));
-add('substances',substancesText(state,lang));
-add('background',t(lang,'v_background'));
-return lines;
+function questionText(state,lang){
+return[state.reason?t(lang,'q_'+state.reason):'',trim(state.reasonText)].filter(Boolean).join(' · ');
+}
+function sourcesText(state,lang){
+return SOURCE_IDS.filter(function(k){return state.sources[k];}).map(function(k){return lower(t(lang,'src_'+k));}).join(', ');
 }
 function shortSummary(state,lang,countries){
-var rec=activeRecord(state);
-var typed=trim(state.manualText);
-var wb;
-if(rec)wb=[clean(rec.name)||t(lang,'name_unknown'),clean(rec.code),countryName(countries,rec.cc)].join(' · ');
-else if(state.mode==='manual'&&typed)wb=state.country?typed+' · '+countryName(countries,state.country):typed;
-else wb=t(lang,'v_not_filled');
+var area=areaValue(state,lang,countries);
+var none=t(lang,'v_not_filled');
 return[
-{id:'waterbody',step:1,label:t(lang,'lbl_waterbody'),value:wb},
-{id:'rwzi',step:1,label:t(lang,'lbl_rwzi'),value:trim(state.rwzi)||t(lang,'v_not_filled')},
-{id:'otherArea',step:1,label:t(lang,'lbl_otherArea'),value:trim(state.otherArea)||t(lang,'v_not_filled')},
-{id:'sources',step:2,label:t(lang,'lbl_sources'),value:sourcesText(state,lang)},
-{id:'substances',step:3,label:t(lang,'lbl_substances'),value:substancesText(state,lang)}
+{id:'studyArea',step:1,label:area?t(lang,'type_'+state.areaType):t(lang,'lbl_area'),value:area||none},
+{id:'question',step:2,label:t(lang,'lbl_question'),value:questionText(state,lang)||none},
+{id:'sources',step:3,label:t(lang,'lbl_sources'),value:sourcesText(state,lang)||none}
 ];
 }
-function emailParams(state,lang,meta,countries){
-var rec=activeRecord(state);
-var m=meta||{};
-var name,code,manager,cc,cname,method,krwLine;
-var typedKrw=state.mode==='manual'?trim(state.manualText):'';
-var rwzi=trim(state.rwzi),other=trim(state.otherArea),none=t('nl','v_not_filled');
-if(rec){
-name=clean(rec.name)||t('nl','name_unknown');
-code=clean(rec.code);manager=clean(rec.manager);cc=clean(rec.cc);
-cname=countryName(countries,rec.cc,'nl');method='database';
-krwLine=[name,code,cname].filter(Boolean).join(' · ');
-}else if(typedKrw){
-name=typedKrw;code='';manager='';
-cc=clean(state.country);
-cname=state.country?countryName(countries,state.country,'nl'):t('nl','v_not_specified');
-method='handmatig';
-krwLine=state.country?name+' · '+cname:name;
-}else{
-name=none;code='';manager='';method='';
-cc=clean(state.country);
-cname=state.country?countryName(countries,state.country,'nl'):t('nl','v_not_specified');
-krwLine=none;
+function summaryLines(state,lang,countries){
+return shortSummary(state,lang,countries).map(function(l){return{id:l.id,label:l.label,value:l.value};});
 }
-var subjName=rec&&!clean(rec.name)?code:(rec||typedKrw)?name:(rwzi||other);
+function emailParams(state,lang,meta,countries){
+var m=meta||{};
+var none=t('nl','v_not_filled');
+var area=areaValue(state,'nl',countries,'nl');
+var rec=activeRecord(state);
+var typed=typedWaterbody(state);
+var wb={country_code:'',country_name:'',waterbody_name:'',waterbody_code:'',water_manager:'',entry_method:''};
+if(rec){
+wb={country_code:clean(rec.cc),country_name:countryName(countries,rec.cc,'nl'),waterbody_name:clean(rec.name)||t('nl','name_unknown'),
+waterbody_code:clean(rec.code),water_manager:clean(rec.manager),entry_method:'database'};
+}else if(typed){
+wb={country_code:clean(state.country),country_name:state.country?countryName(countries,state.country,'nl'):t('nl','v_not_specified'),
+waterbody_name:typed,waterbody_code:'',water_manager:'',entry_method:'handmatig'};
+}
+var org=trim(state.contact.organisatie);
+var subjName=rec?(clean(rec.name)||clean(rec.code)):(typed||(state.areaType==='krw'?'':area)||org||trim(state.contact.naam));
 var chars=Array.from(subjName);
 if(chars.length>120)subjName=chars.slice(0,120).join('')+'…';
 return{
-country_code:cc,
-country_name:cname,
-waterbody_name:name,
-waterbody_code:code,
-water_manager:manager,
-entry_method:method,
-wwtp_area:rwzi||none,
-other_area:other||none,
-study_area:MAIL_GEO.krw+krwLine+'\n'+MAIL_GEO.rwzi+(rwzi||none)+'\n'+MAIL_GEO.area+(other||none),
-sources:sourcesText(state,'nl'),
-substances:substancesText(state,'nl'),
-specific_substances:state.substances.specifiek&&!isSkipped(state,'substances')?trim(state.specificText):'',
-background_load:BACKGROUND_NL,
+study_area_type:area?t('nl','type_'+state.areaType):'',
+study_area:area||none,
+country_code:wb.country_code,
+country_name:wb.country_name,
+waterbody_name:wb.waterbody_name,
+waterbody_code:wb.waterbody_code,
+water_manager:wb.water_manager,
+entry_method:wb.entry_method,
+question:state.reason?t('nl','q_'+state.reason):none,
+question_note:trim(state.reasonText),
+sources:sourcesText(state,'nl')||none,
 name:trim(state.contact.naam),
-organisation:trim(state.contact.organisatie),
+organisation:org||none,
 email:trim(state.contact.email),
 message:trim(state.contact.toelichting),
 language:lang==='en'?'EN':'NL',
@@ -451,27 +320,28 @@ return chars.length<=n?v:chars.slice(0,n-1).join('')+'…';
 }
 function mailtoUrl(params,lang){
 var f={
-country:clean(params.country_name),wb:clean(params.waterbody_name),code:clean(params.waterbody_code),
-manager:clean(params.water_manager),method:clean(params.entry_method),sources:clean(params.sources),
-substances:clean(params.substances),spec:clean(params.specific_substances),
-background:clean(params.background_load),name:clean(params.name),org:clean(params.organisation),
-email:clean(params.email),lang:clean(params.language),page:clean(params.page),
-rwzi:clean(params.wwtp_area),area:clean(params.other_area)
+type:clean(params.study_area_type),area:clean(params.study_area),country:clean(params.country_name),code:clean(params.waterbody_code),
+manager:clean(params.water_manager),method:clean(params.entry_method),question:clean(params.question),note:clean(params.question_note),
+sources:clean(params.sources),name:clean(params.name),org:clean(params.organisation),email:clean(params.email),
+lang:clean(params.language),page:clean(params.page)
 };
 var subject=clean(params.subject);
 var message=clean(params.message);
 var MIN_FIELD=60;
 function head(){
-var lines=['Land: '+f.country,MAIL_GEO.krw+f.wb];
+var L=MAIL_LBL,lines=[];
+if(f.type)lines.push(L.type+': '+f.type);
+lines.push(L.area+': '+f.area);
 if(f.method){
-lines.push('Waterlichaamcode: '+f.code);
-if(f.manager)lines.push('Waterbeheerder: '+f.manager);
-lines.push('Invoerwijze: '+f.method);
+lines.push(L.country+': '+f.country);
+if(f.code)lines.push(L.code+': '+f.code);
+if(f.manager)lines.push(L.manager+': '+f.manager);
+lines.push(L.method+': '+f.method);
 }
-lines.push(MAIL_GEO.rwzi+f.rwzi,MAIL_GEO.area+f.area);
-lines.push('Bronnen: '+f.sources,'Stoffen: '+f.substances,
-'Achtergrondbelasting: '+f.background,'Naam: '+f.name,'Organisatie: '+f.org,
-'E-mail: '+f.email,'Taal: '+f.lang,'Pagina: '+f.page);
+lines.push(L.question+': '+f.question);
+if(f.note)lines.push(L.note+': '+f.note);
+lines.push(L.sources+': '+f.sources,L.name+': '+f.name,L.org+': '+f.org,L.email+': '+f.email,
+L.lang+': '+f.lang,L.page+': '+f.page);
 return lines.join('\n');
 }
 var prefix='mailto:info@aquaware.nl?subject='+encodeURIComponent(subject)+'&body=';
@@ -493,13 +363,8 @@ set(shorten(orig,lo));
 }
 fitField(function(){return f.org;},function(v){f.org=v;});
 fitField(function(){return f.name;},function(v){f.name=v;});
-fitField(function(){return f.wb;},function(v){f.wb=v;});
-fitField(function(){return f.rwzi;},function(v){f.rwzi=v;});
 fitField(function(){return f.area;},function(v){f.area=v;});
-if(f.spec&&f.substances.slice(-f.spec.length)===f.spec){
-var base=f.substances.slice(0,f.substances.length-f.spec.length);
-fitField(function(){return f.spec;},function(v){f.spec=v;f.substances=base+v;});
-}
+fitField(function(){return f.note;},function(v){f.note=v;});
 if(!message)return build('');
 var chars=Array.from(message);
 var lo=0,hi=chars.length;
@@ -605,26 +470,28 @@ selected:$('[data-req-selected]'),selName:$('.ba-req__selname'),selMeta:$('.ba-r
 list:$('[data-req-list]'),options:$('[data-req-list] [role=listbox]'),more:$('[data-req-more]'),none:$('[data-req-none]'),
 help:$('[data-req-help]'),load:$('[data-req-load]'),live:$('[data-req-live]'),
 searchPanel:$('[data-req-searchpanel]'),manualPanel:$('[data-req-manualpanel]'),manualBtn:$('[data-req-manual]'),back:$('[data-req-back]'),
-manual:$('#aanvraag-handmatig'),specificWrap:$('[data-req-specific]'),specific:$('#aanvraag-specifiek'),
+manual:$('#aanvraag-handmatig'),
 errors:$('[data-req-errors]'),errorsText:$('[data-req-errors] p'),summary:$('[data-req-summary]'),
 submit:$('[data-req-submit]'),fail:$('[data-req-fail]'),mail:$('[data-req-mail]'),
 trap:$('input[name=website]'),done:form.parentNode.querySelector('[data-req-done]'),
 naam:$('#aanvraag-naam'),organisatie:$('#aanvraag-organisatie'),email:$('#aanvraag-email'),toelichting:$('#aanvraag-toelichting'),
 bar:$('[data-req-bar]'),count:$('[data-req-count]'),fill:$('[data-req-fill]'),stage:$('[data-req-stage]'),
-prev:$('[data-req-prev]'),skip:$('[data-req-skip]'),next:$('[data-req-next]'),dots:$('[data-req-dots]'),
+prev:$('[data-req-prev]'),next:$('[data-req-next]'),dots:$('[data-req-dots]'),
 foot:$('.ba-req__foot'),summaryBox:$('[data-req-summarybox]'),manualNote:$('[data-req-manualnote]'),
-rwzi:$('#aanvraag-rwzi'),otherArea:$('#aanvraag-gebied')
+rwzi:$('#aanvraag-rwzi'),otherArea:$('#aanvraag-gebied'),reasonText:$('#aanvraag-aanleiding-tekst'),
+optional:$('[data-req-optional]')
 };
 var stepEls=[1,2,3,4].map(function(n){return $('#aanvraag-stap-'+n);});
+var typeBoxes=[].slice.call(form.querySelectorAll('input[name=gebiedstype]'));
+var areaPanels=[].slice.call(form.querySelectorAll('[data-req-area]'));
+var reasonBoxes=[].slice.call(form.querySelectorAll('input[name=aanleiding]'));
 var sourceBoxes=[].slice.call(form.querySelectorAll('input[name=bronnen]'));
-var substanceBoxes=[].slice.call(form.querySelectorAll('input[name=stoffen]'));
 var submitLabel=el.submit.textContent;
 var state=initialState();
 var countries=[];
 var countriesReq=null;
 var loadFailed=false;
 var notice=null;
-var refused={sources:false,substances:false};
 var sending=false;
 var ctaSource='direct';
 var lastLive='';
@@ -837,6 +704,23 @@ sizeManual();
 renderSummary();refreshError('waterbody');
 });
 el.manual.addEventListener('blur',function(){if(state.attempted)showError('waterbody');});
+function renderTypes(){
+typeBoxes.forEach(function(b){
+b.checked=b.value===state.areaType;
+b.closest('label').classList.toggle('is-on',b.checked);
+});
+areaPanels.forEach(function(p){p.hidden=p.getAttribute('data-req-area')!==state.areaType;});
+}
+typeBoxes.forEach(function(b){
+b.addEventListener('change',function(){
+if(!b.checked)return;
+win.clearTimeout(autoTimer);
+closeList();
+state=setAreaType(state,b.value);
+renderTypes();renderSummary();
+refreshError('waterbody');refreshError('studyArea');
+});
+});
 [['rwzi',setRwzi],['otherArea',setOtherArea]].forEach(function(pair){
 var field=el[pair[0]];
 field.addEventListener('input',function(){
@@ -854,55 +738,49 @@ renderSearch();renderSummary();refreshError('waterbody');
 if(state.mode==='search'&&!state.record&&!el.list.hidden)runQuery(true);
 });
 function renderChecks(){
-sourceBoxes.forEach(function(b){b.checked=!!state.sources[b.value];b.closest('label').classList.toggle('is-on',b.checked);});
-substanceBoxes.forEach(function(b){
-b.checked=!!state.substances[b.value];
-var off=!!state.substances.onbekend&&b.value!=='onbekend';
+reasonBoxes.forEach(function(b){
+b.checked=b.value===state.reason;
+b.closest('label').classList.toggle('is-on',b.checked);
+});
+sourceBoxes.forEach(function(b){
+b.checked=!!state.sources[b.value];
+var off=!!state.sources.geenbeeld&&b.value!=='geenbeeld';
 b.disabled=off;
 var label=b.closest('label');
 label.classList.toggle('is-on',b.checked);
 label.classList.toggle('is-disabled',off);
 });
-el.specificWrap.hidden=!state.substances.specifiek;
 }
+reasonBoxes.forEach(function(b){
+b.addEventListener('change',function(){
+if(!b.checked)return;
+state=setReason(state,b.value);
+renderChecks();renderSummary();
+});
+});
+el.reasonText.addEventListener('input',function(){
+state=setReasonText(state,el.reasonText.value);
+if(el.reasonText.value!==state.reasonText)el.reasonText.value=state.reasonText;
+renderSummary();
+});
 sourceBoxes.forEach(function(b){
 b.addEventListener('change',function(){
-var next=toggleSource(state,b.value,b.checked);
-refused.sources=next===state;
-state=next;
-renderChecks();renderSummary();showError('sources');
-});
-});
-substanceBoxes.forEach(function(b){
-b.addEventListener('change',function(){
-var next=toggleSubstance(state,b.value,b.checked);
-refused.substances=next===state;
-state=next;
+state=toggleSource(state,b.value,b.checked);
 renderChecks();renderSummary();
-if(b.value==='onbekend'&&!b.checked)refreshError('substances');else showError('substances');
-if(!state.substances.specifiek)setError('specificText',null);
 });
 });
-el.specific.addEventListener('input',function(){
-state=setSpecificText(state,el.specific.value);
-renderSummary();refreshError('specificText');
-});
-el.specific.addEventListener('blur',function(){showError('specificText');});
 ['naam','organisatie','email','toelichting'].forEach(function(f){
 el[f].addEventListener('input',function(){
 state=setContact(state,f,el[f].value);
 refreshError(f);
 });
-if(f!=='toelichting')el[f].addEventListener('blur',function(){showError(f);});
+if(f==='naam'||f==='email')el[f].addEventListener('blur',function(){showError(f);});
 });
 function errorPairs(field){
 var id=function(s){return doc.getElementById(s);};
 switch(field){
 case'waterbody':return[[el.input,id('aanvraag-zoek-fout')],[el.manual,id('aanvraag-handmatig-fout')]];
-case'studyArea':return[[null,id('aanvraag-gebied-fout')]];
-case'sources':return[[null,id('aanvraag-bronnen-fout')]];
-case'substances':return[[null,id('aanvraag-stoffen-fout')]];
-case'specificText':return[[el.specific,id('aanvraag-specifiek-fout')]];
+case'studyArea':return[[null,id('aanvraag-onderzoeksgebied-fout')]];
 default:return[[el[field],id('aanvraag-'+field+'-fout')]];
 }
 }
@@ -916,16 +794,13 @@ if(p[0]){if(key)p[0].setAttribute('aria-invalid','true');else p[0].removeAttribu
 if(field==='waterbody'||field==='studyArea')markGeo();
 }
 function markGeo(){
-var wb=isShown('waterbody'),area=isShown('studyArea');
-[[el.input,wb||area],[el.manual,wb||area],[el.rwzi,area],[el.otherArea,area]].forEach(function(p){
+var wb=isShown('waterbody'),area=isShown('studyArea'),type=state.areaType;
+[[el.input,wb||(area&&type==='krw')],[el.manual,wb||(area&&type==='krw')],[el.rwzi,area&&type==='rwzi'],
+[el.otherArea,area&&type==='ander']].forEach(function(p){
 if(p[1])p[0].setAttribute('aria-invalid','true');else p[0].removeAttribute('aria-invalid');
 });
 }
-function errorKey(field){
-if(field==='sources'&&refused.sources)return'err_sources';
-if(field==='substances'&&refused.substances)return'err_substances';
-return validate(state)[field]||null;
-}
+function errorKey(field){return validate(state)[field]||null;}
 function isShown(field){return errorPairs(field).some(function(p){return p[1]&&!p[1].hidden;});}
 function showError(field){setError(field,errorKey(field));refreshSummary();}
 function refreshError(field){
@@ -936,10 +811,7 @@ refreshSummary();
 function fieldTarget(field){
 switch(field){
 case'waterbody':return state.mode==='manual'?el.manual:(state.record?el.selected:el.input);
-case'studyArea':return state.mode==='manual'?el.manual:el.input;
-case'sources':return sourceBoxes[0];
-case'substances':return substanceBoxes[0];
-case'specificText':return el.specific;
+case'studyArea':return areaField();
 default:return el[field];
 }
 }
@@ -954,7 +826,7 @@ fields.forEach(function(f,i){
 if(i)el.errorsText.appendChild(doc.createTextNode(', '));
 var a=mk('a',null,T('field_'+f));
 var target=fieldTarget(f);
-a.href='#'+(target.id||'aanvraag-stap-'+(f==='sources'?2:3));
+a.href='#'+target.id;
 a.setAttribute('data-field',f);
 el.errorsText.appendChild(a);
 });
@@ -1105,10 +977,8 @@ el.mail.textContent='';
 closeList();
 state=copy(state,{attempted:true});
 var errs=validate(state);
-FIELD_ORDER.forEach(function(f){
-setError(f,errs[f]||((f==='sources'&&refused.sources)||(f==='substances'&&refused.substances)?errorKey(f):null));
-});
-var back=(errs.waterbody||errs.studyArea)?1:errs.sources?2:(errs.substances||errs.specificText)?3:0;
+FIELD_ORDER.forEach(function(f){setError(f,errs[f]||null);});
+var back=(errs.waterbody||errs.studyArea)?1:0;
 if(back){el.errors.hidden=true;go(back);return;}
 if(Object.keys(errs).length){renderErrorSummary(errs,true);return;}
 el.errors.hidden=true;
@@ -1122,7 +992,7 @@ el.count.textContent=T('step_of',{n:n});
 el.fill.style.width=n*25+'%';
 [].forEach.call(el.dots.children,function(d,i){d.classList.toggle('is-on',i+1===n);});
 el.prev.hidden=n===1;
-el.skip.hidden=n!==2&&n!==3;
+el.optional.hidden=n===4||(n===1&&AREA_REQUIRED);
 el.next.hidden=n===4;
 el.submit.hidden=n!==4;
 el.foot.hidden=n!==4;
@@ -1182,35 +1052,11 @@ setError('waterbody',v1.waterbody||null);
 setError('studyArea',v1.studyArea||null);
 var bad=v1.waterbody?'waterbody':v1.studyArea?'studyArea':null;
 if(bad){fieldTarget(bad).focus();return;}
-}else if(step===2){
-state=answerStep(state,'sources');
-refused.sources=false;
-setError('sources',null);
-}else if(step===3){
-state=answerStep(state,'substances');
-var sk=validate(state).specificText;
-setError('specificText',sk||null);
-if(sk){el.specific.focus();return;}
-refused.substances=false;
-var sub=validate(state).substances;
-setError('substances',sub||null);
-if(sub){substanceBoxes[0].focus();return;}
-}else return;
-go(step+1);
-}
-function skip(){
-if(motion)motion.finish();
-if(step!==2&&step!==3)return;
-var which=step===2?'sources':'substances';
-state=skipStep(state,which);
-refused[which]=false;
-setError(which,null);
-if(which==='substances')setError('specificText',null);
+}else if(step>3)return;
 go(step+1);
 }
 el.next.addEventListener('click',advance);
 el.prev.addEventListener('click',function(){go(step-1);});
-el.skip.addEventListener('click',skip);
 form.addEventListener('keydown',function(e){
 if(e.key!=='Enter'||e.isComposing||step===4)return;
 var tg=e.target;
@@ -1218,6 +1064,11 @@ if(tg===el.input||/^(BUTTON|A)$/.test(tg.tagName)||(tg.tagName==='TEXTAREA'&&tg!
 e.preventDefault();
 advance();
 });
+function areaField(){
+if(state.areaType==='rwzi')return el.rwzi;
+if(state.areaType==='ander')return el.otherArea;
+return state.mode==='manual'?el.manual:(state.record?el.selected:el.input);
+}
 function focusTarget(){
 if(!el.done.hidden)return el.done.querySelector('[data-req-done-msg]');
 if(step!==1){
@@ -1227,10 +1078,10 @@ step=1;
 form.setAttribute('data-step','1');
 show(1);
 }
-return state.mode==='manual'?el.manual:(state.record?el.selected:el.input);
+return areaField();
 }
 form.addEventListener('focusin',function(){loadCountries();});
-renderChecks();renderSearch();renderSummary();
+renderTypes();renderChecks();renderSearch();renderSummary();
 stepEls.forEach(function(s,i){heading(i+1).setAttribute('tabindex','-1');});
 show(1);
 el.bar.hidden=false;
@@ -1248,11 +1099,10 @@ return inst;
 }
 return{
 initialState:initialState,setCountry:setCountry,setMode:setMode,selectRecord:selectRecord,
-clearRecord:clearRecord,setManualText:setManualText,setRwzi:setRwzi,setOtherArea:setOtherArea,toggleSource:toggleSource,
-toggleSubstance:toggleSubstance,setSpecificText:setSpecificText,setContact:setContact,
-validate:validate,errorSummary:errorSummary,summaryLines:summaryLines,emailParams:emailParams,
-mailtoUrl:mailtoUrl,clean:clean,t:t,STRINGS:STRINGS,SOURCE_IDS:SOURCE_IDS,SUBSTANCE_IDS:SUBSTANCE_IDS,
-skipStep:skipStep,answerStep:answerStep,shortSummary:shortSummary,
-mount:mount,openMail:openMail
+clearRecord:clearRecord,setManualText:setManualText,setAreaType:setAreaType,setRwzi:setRwzi,setOtherArea:setOtherArea,
+setReason:setReason,setReasonText:setReasonText,toggleSource:toggleSource,setContact:setContact,
+validate:validate,errorSummary:errorSummary,summaryLines:summaryLines,shortSummary:shortSummary,emailParams:emailParams,
+mailtoUrl:mailtoUrl,clean:clean,t:t,STRINGS:STRINGS,AREA_TYPES:AREA_TYPES,REASON_IDS:REASON_IDS,SOURCE_IDS:SOURCE_IDS,
+AREA_REQUIRED:AREA_REQUIRED,mount:mount,openMail:openMail
 };
 }));

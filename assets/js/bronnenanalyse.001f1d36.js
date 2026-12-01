@@ -63,7 +63,7 @@ window.requestAnimationFrame(function(){window.requestAnimationFrame(function(){
 });
 }
 faqAccordion();
-var STICKY_LABEL={nl:'Bespreek uw waterlichaam',en:'Discuss your waterbody'};
+var STICKY_LABEL={nl:'Bespreek uw waterlichaam',en:'Discuss your water body'};
 function requestHash(){
 var a=doc.querySelector('main > section:first-of-type a.btn--primary');
 var hash=a?a.getAttribute('href')||'':'';
@@ -145,7 +145,7 @@ if(entries.some(function(e){return e.isIntersecting;})){io.disconnect();inst.loa
 io.observe(form);
 }
 var section=form.closest('section');
-var NAMES={analysis:'analyse',use:'toepassing',process:'werkwijze',why:'waarom',faq:'vragen',request:'aanvraag'};
+var NAMES={analysis:'analyse',sources:'bronnen',receive:'ontvangt',why:'waarom',faq:'vragen',request:'aanvraag'};
 var ctaName=function(a){
 if(a.getAttribute('data-cta'))return a.getAttribute('data-cta');
 if(a.closest('.m-foot'))return'menu';
@@ -199,41 +199,6 @@ els.forEach(function(el){io.observe(el);});
 return function(){io.disconnect();};
 }
 function onPrint(fn){window.addEventListener('beforeprint',fn);}
-function motionProcess(){
-var box=doc.querySelector('.ba-steps'),line=box?box.querySelector('.ba-steps__line'):null;
-if(!line||!motionAllowed())return;
-var visuals=[].slice.call(box.querySelectorAll('.ba-step')),nums=[].slice.call(box.querySelectorAll('.ba-step__num'));
-if(!visuals.length)return;
-var stopAt=function(k){
-if(k>=visuals.length||!nums[k])return 1;
-var wide=window.matchMedia('(min-width: 64em)').matches,l=line.getBoundingClientRect(),n=nums[k].getBoundingClientRect();
-var f=wide?(n.left+n.width/2-l.left)/l.width:(n.top+n.height/2-l.top)/l.height;
-return Math.round(Math.max(0,Math.min(1,f))*10000)/10000;
-};
-var end=function(){
-box.removeAttribute('data-motion');
-box.style.removeProperty('--ba-fill');
-visuals.forEach(function(v){v.classList.remove('is-in');v.style.removeProperty('--ba-at');});
-};
-startsBelow([box],function(below){
-if(!below.length)return;
-var reached=0,timer;
-box.style.setProperty('--ba-fill','0');
-box.setAttribute('data-motion','wait');
-var stop=onReach(visuals,0.85,function(batch){
-var k=Math.max.apply(null,batch.map(function(v){return visuals.indexOf(v)+1;}));
-if(k<=reached)return;
-var fresh=visuals.slice(reached,k);
-reached=k;
-fresh.forEach(function(v,i){v.style.setProperty('--ba-at',i*120+'ms');v.classList.add('is-in');});
-box.style.setProperty('--ba-fill',String(stopAt(reached)));
-box.setAttribute('data-motion','play');
-if(reached===visuals.length){window.clearTimeout(timer);timer=window.setTimeout(end,Math.max(650,(fresh.length-1)*120+450));}
-});
-onPrint(function(){stop();end();});
-});
-}
-motionProcess();
 function motionGets(){
 var vis=[].slice.call(doc.querySelectorAll('.ba-get > .ba-vis'));
 if(!vis.length||!motionAllowed())return;
