@@ -118,7 +118,7 @@ src_overstort:'Combined sewer overflows and stormwater',
 src_landbouw:'Agriculture',
 src_scheepvaart:'Shipping',
 src_historisch:'Historical contamination',
-src_bovenstrooms:'Upstream input',
+src_bovenstrooms:'Upstream inflow',
 src_geenbeeld:'No clear picture yet'
 });
 var MAIL_LBL={
@@ -870,6 +870,7 @@ dl.appendChild(row);
 }
 function renderSummary(){
 var dl=el.summary;
+if(!dl)return;
 dl.textContent='';
 shortSummary(state,lang,countries).forEach(function(l){
 var row=mk('div','ba-req__line');
@@ -887,7 +888,7 @@ row.appendChild(dd);
 dl.appendChild(row);
 });
 }
-el.summary.addEventListener('click',function(e){
+if(el.summary)el.summary.addEventListener('click',function(e){
 var b=e.target.closest?e.target.closest('[data-req-edit]'):null;
 if(b)go(parseInt(b.getAttribute('data-req-edit'),10));
 });
@@ -996,7 +997,7 @@ el.optional.hidden=n===4||(n===1&&AREA_REQUIRED);
 el.next.hidden=n===4;
 el.submit.hidden=n!==4;
 el.foot.hidden=n!==4;
-el.summaryBox.hidden=n!==4;
+if(el.summaryBox)el.summaryBox.hidden=n!==4;
 if(n!==4){el.fail.hidden=true;el.mail.textContent='';}
 }
 function arrive(n){
