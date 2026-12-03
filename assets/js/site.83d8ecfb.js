@@ -139,9 +139,9 @@ var key=(params.get('onderwerp')||'').toLowerCase();
 var asked=topic(TOPIC_KEYS[key]||key);
 if(asked)asked.checked=true;
 var OPENERS=EN?{
-werktool:'I have a question about the AquaWare Werktool.',demo:'I would like a demo of the AquaWare Werktool.',
+werktool:'I have a question about the AquaWare Platform.',demo:'I would like a demo of the AquaWare Platform.',
 samenwerking:'I would like to discuss a collaboration.',onderzoek:'I would like to discuss a source investigation.',
-vergunningen:'I would like to request a permit analysis.',agro:'I would like to request a pilot with the Agro-Hotspottool.',
+vergunningen:'I would like to request a permit analysis.',agro:'I would like to request a pilot with the Agro Hotspot Tool.',
 medicijnresten:'I would like to request a pilot for source tracing of pharmaceutical residues.',
 data:'I have a question about data analysis.',advies:'I would like advice on a water-quality question.'
 }:{
